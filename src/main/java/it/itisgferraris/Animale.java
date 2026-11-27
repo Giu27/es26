@@ -5,11 +5,13 @@ import java.util.HashMap;
 public class Animale implements Tickable{
     private String nome;
     private int age;
-    private HashMap<String, String> parametri; //Dizionario che contiene le informazioni specifiche della specie
+    private DatiSpecie specie;
+    private HashMap<String, Object> parametri; //Dizionario che contiene vari parametri di simulazione del singolo animale
 
-    public Animale(String nome, int age, HashMap<String,String> parametri) {
+    public Animale(String nome, DatiSpecie specie, HashMap<String,String> parametri) {
         this.nome = nome;
-        this.age = age;
+        this.age = 1;
+        this.specie = specie;
         this.parametri = new HashMap<>(parametri);
     }
 
@@ -29,20 +31,24 @@ public class Animale implements Tickable{
         this.age = age;
     }
 
-    public HashMap<String, String> getParametri() {
+    public DatiSpecie getSpecie() {
+        return specie;
+    }
+
+    public HashMap<String, Object> getParametri() {
         return parametri;
     }
 
-    public void setParametri(HashMap<String, String> parametri) {
+    public void setParametri(HashMap<String, Object> parametri) {
         this.parametri.clear();
         this.parametri.putAll(parametri);
     }
 
-    public String getParametro(String key) {
+    public Object getParametro(String key) {
         return this.parametri.get(key);
     }
 
-    public void setParametro(String key, String val) {
+    public void setParametro(String key, Object val) {
         this.parametri.put(key, val);
     }
 
