@@ -2,47 +2,99 @@ package it.itisgferraris;
 
 import java.awt.*;
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
 
 public class Interfaccia {
     private final Simulazione simulazione;
     private final Data data;
     private final JFrame frame;
 
+    private JLabel labelTick;
+    private JLabel labelCurrentTick;
+    private JButton handleTicksButton;
     private JButton handleStartButton;
+    private JButton nuovaSpecieButton;
+    private Timer refreshTimer;
 
     public Interfaccia(Simulazione simulazione, Data data) {
         this.simulazione = simulazione;
         this.data = data;
-        frame = new JFrame("Simulazione");
-        frame.setSize(300, 600);
+
+        impostaLookAndFeel();
+
+        frame = new JFrame("Controllo Simulazione");
+        frame.setMinimumSize(new Dimension(340, 420));
+        frame.setSize(360, 440);
+        frame.setLocationRelativeTo(null);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setLayout(new GridLayout(4, 1));
+
+        JPanel root = new JPanel();
+        root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
+        root.setBorder(new EmptyBorder(14, 14, 14, 14));
+        frame.setContentPane(root);
     }
 
-    private void statusBar() {
-        JPanel statusBar = new JPanel();
-        statusBar.setLayout(new BoxLayout(statusBar, BoxLayout.X_AXIS));
-        JLabel labelTick, labelCurrentTick;
-        labelTick = new JLabel("Tick: " + data.getTicks(), SwingConstants.LEFT);
-        statusBar.add(labelTick);
-        labelCurrentTick = new JLabel("Tick in corso: " + data.getCurrentTick(), SwingConstants.LEFT);
-        statusBar.add(labelCurrentTick);
-
-        frame.add(statusBar);
-
-        Timer refresh = new Timer(100, e -> {
-            labelTick.setText("Tick: " + data.getTicks());
-            labelCurrentTick.setText("Tick in corso: " + data.getCurrentTick());
-        });
-        refresh.start();
+    private void impostaLookAndFeel() {
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception ignored) {
+            // Mantiene il Look and Feel predefinito se non disponibile
+        }
     }
 
-    private void tickPrompt() {
+    private JPanel creaBox(String titolo) {
+        JPanel panel = new JPanel();
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createTitledBorder(
+                        BorderFactory.createEtchedBorder(),
+                        titolo,
+                        TitledBorder.LEFT,
+                        TitledBorder.TOP
+                ),
+                new EmptyBorder(8, 10, 8, 10)
+        ));
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        return panel;
+    }
+
+    private void statusBar(JPanel root) {
+        JPanel statusPanel = creaBox("Stato");
+        statusPanel.setLayout(new GridLayout(1, 2, 12, 0));
+
+        labelTick = new JLabel("Tick totali: " + data.getTicks());
+        labelCurrentTick = new JLabel("Tick attuale: " + data.getCurrentTick());
+
+        Font statoFont = labelTick.getFont().deriveFont(Font.BOLD, 12.5f);
+        labelTick.setFont(statoFont);
+        labelCurrentTick.setFont(statoFont);
+
+        statusPanel.add(labelTick);
+        statusPanel.add(labelCurrentTick);
+        root.add(statusPanel);
+        root.add(Box.createVerticalStrut(10));
+    }
+
+    private void tickPrompt(JPanel root) {
+        JPanel tickPanel = creaBox("Imposta durata");
+        tickPanel.setLayout(new BorderLayout(8, 8));
+
+        JLabel istruzioni = new JLabel("Numero di tick da eseguire:");
         JTextField ticksField = new JTextField();
-        frame.add(ticksField);
+        ticksField.setPreferredSize(new Dimension(100, 28));
 
-        JButton handleTicksButton = new JButton("Conferma ticks");
-        frame.add(handleTicksButton);
+        handleTicksButton = new JButton("Conferma tick");
+        handleTicksButton.setPreferredSize(new Dimension(125, 28));
+
+        JPanel rigaInput = new JPanel(new BorderLayout(8, 0));
+        rigaInput.add(ticksField, BorderLayout.CENTER);
+        rigaInput.add(handleTicksButton, BorderLayout.EAST);
+
+        tickPanel.add(istruzioni, BorderLayout.NORTH);
+        tickPanel.add(rigaInput, BorderLayout.CENTER);
+
+        root.add(tickPanel);
+        root.add(Box.createVerticalStrut(10));
 
         handleTicksButton.addActionListener(e -> {
             try {
@@ -52,43 +104,98 @@ public class Interfaccia {
                 Thread t = new Thread(simulazione);
                 t.start();
             } catch (NumberFormatException ex) {
-                System.err.println("Devi inserire un numero intero.");
-            } catch (IllegalStateException  ex) {
-                System.err.println("LOG: " + ex);
+                mostraErrore("Devi inserire un numero intero.");
+            } catch (IllegalStateException ex) {
+                mostraErrore("LOG: " + ex);
             }
         });
-
-        Timer refresh = new Timer(100, e -> {
-            if (data.getTerminata()) {
-                handleTicksButton.setEnabled(true);
-                handleStartButton.setText("Avvia");
-                data.setTerminata(false);
-            }
-        });
-        refresh.start();
     }
 
-    private void startButton() {
+    private void specieSection(JPanel root) {
+        JPanel speciePanel = creaBox("Specie");
+        speciePanel.setLayout(new BorderLayout(0, 6));
+
+        nuovaSpecieButton = new JButton("Configura nuova specie...");
+        nuovaSpecieButton.setPreferredSize(new Dimension(0, 34));
+        speciePanel.add(nuovaSpecieButton, BorderLayout.NORTH);
+
+        nuovaSpecieButton.addActionListener(e -> {
+            FormSpecie dialogo = new FormSpecie(frame);
+            dialogo.setVisible(true);
+
+            DatiSpecie nuovaSpecie = dialogo.getRisultato();
+            if (nuovaSpecie != null) {
+                data.setSingolaSpecie(nuovaSpecie);
+            }
+            dialogo.dispose();
+        });
+
+        root.add(speciePanel);
+        root.add(Box.createVerticalStrut(10));
+    }
+
+    private void startButton(JPanel root) {
+        JPanel controlloPanel = creaBox("Esecuzione");
+        controlloPanel.setLayout(new BorderLayout());
+
         handleStartButton = new JButton("Avvia");
-        frame.add(handleStartButton);
+        handleStartButton.setPreferredSize(new Dimension(0, 38));
+        handleStartButton.setFont(handleStartButton.getFont().deriveFont(Font.BOLD, 13f));
+
+        controlloPanel.add(handleStartButton, BorderLayout.CENTER);
+        root.add(controlloPanel);
 
         handleStartButton.addActionListener(e -> {
             try {
                 boolean nowRunning = !data.getRunning();
                 data.setRunning(nowRunning);
+                if (nowRunning && nuovaSpecieButton != null) {
+                    nuovaSpecieButton.setEnabled(false);
+                }
                 handleStartButton.setText(nowRunning ? "Pausa" : "Avvia");
                 simulazione.wake();
             } catch (IllegalStateException ex) {
-                System.err.println(ex.getMessage());
+                mostraErrore(ex.getMessage());
             }
         });
     }
 
+    private void avviaAggiornamento() {
+        refreshTimer = new Timer(100, e -> {
+            labelTick.setText("Tick totali: " + data.getTicks());
+            labelCurrentTick.setText("Tick attuale: " + data.getCurrentTick());
+
+            if (data.getTerminata()) {
+                if (handleTicksButton != null) {
+                    handleTicksButton.setEnabled(true);
+                }
+                if (nuovaSpecieButton != null) {
+                    nuovaSpecieButton.setEnabled(true);
+                }
+                if (handleStartButton != null) {
+                    handleStartButton.setText("Avvia");
+                }
+                data.setTerminata(false);
+            }
+        });
+        refreshTimer.start();
+    }
+
+    private void mostraErrore(String messaggio) {
+        System.err.println(messaggio);
+        JOptionPane.showMessageDialog(frame, messaggio, "Errore", JOptionPane.ERROR_MESSAGE);
+    }
+
     public void show() {
         SwingUtilities.invokeLater(() -> {
-            statusBar();
-            tickPrompt();
-            startButton();
+            JPanel root = (JPanel) frame.getContentPane();
+            statusBar(root);
+            tickPrompt(root);
+            specieSection(root);
+            startButton(root);
+            avviaAggiornamento();
+            frame.pack();
+            frame.setMinimumSize(frame.getSize());
             frame.setVisible(true);
         });
     }

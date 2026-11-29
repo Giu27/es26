@@ -2,14 +2,14 @@ package it.itisgferraris;
 
 import java.time.Instant;
 import java.time.Duration;
-import java.util.ArrayList;
+import java.util.HashMap;
 
 public class Simulazione implements Runnable {
     private final int DURATA_SLEEP = 3000;
     private Data data;
     private Instant inizio, fine;
     private Duration durata;
-    private ArrayList<Animale> animali = new ArrayList<>();
+    private HashMap<String, Animale> animali = new HashMap<>();
     private Ambiente ambiente;
 
     public Simulazione(Data data) {
@@ -35,7 +35,7 @@ public class Simulazione implements Runnable {
             }
             data.setCurrentTick(i + 1);
             ambiente.tick();
-            for (Animale animale : animali) {
+            for (Animale animale : animali.values()) {
                 animale.tick();
             }
             try {

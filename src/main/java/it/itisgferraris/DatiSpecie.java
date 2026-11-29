@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Objects;
 
 public class DatiSpecie {
-
     public enum TipiRiproduzione {
         OVIPARO,
         VIVIPARO,
@@ -43,8 +42,8 @@ public class DatiSpecie {
 
     private TipiRiproduzione tipoRiproduzione;
     private Dieta dieta;
-    // Mappa "nomeSpeciePreda" -> peso/preferenza di caccia (es. 0.0 - 1.0)
-    private Map<String, Double> predeCacciate = new HashMap<>();
+    
+    private Map<String, Double> predeCacciate = new HashMap<>(); // Mappa "nomeSpeciePreda" -> peso/preferenza di caccia (es. 0.0 - 1.0)
 
     public DatiSpecie() {}
 
@@ -256,7 +255,6 @@ public class DatiSpecie {
     }
 
     public boolean puoCacciare(String nomeSpeciePreda) {
-        return (dieta == Dieta.CARNIVORO || dieta == Dieta.ONNIVORO)
-                && predeCacciate.containsKey(nomeSpeciePreda);
+        return (dieta == Dieta.CARNIVORO || dieta == Dieta.ONNIVORO) && predeCacciate.containsKey(nomeSpeciePreda);
     }
 }
