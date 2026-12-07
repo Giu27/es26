@@ -34,8 +34,8 @@ public class Ambiente implements Tickable {
 
     @Override
     public void tick() {
-        for (Cella[] colonna : celle)  {
-            for (Cella c : colonna) {
+        for (Cella[] riga : celle)  {
+            for (Cella c : riga) {
                 c.tick();
             }
         }

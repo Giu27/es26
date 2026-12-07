@@ -46,11 +46,8 @@ public class Cella implements Tickable{
     public void tick() {
         double rigenCibo = datiAmbiente.getRigenerazioneCiboPerCella();
         double rigenAcqua = (tipo != TipoCella.ACQUA_SALATA) ? datiAmbiente.getRigenerazioneAcquaPerCella() : 0;
-        if (cibo <= datiAmbiente.getCiboMassimoPerCella() + rigenCibo) {
-            cibo += rigenCibo;
-        }
-        if (acqua <= datiAmbiente.getAcquaMassimaPerCella() + rigenAcqua) {
-            acqua += rigenAcqua;
-        }
+        
+        cibo = Math.min(cibo + rigenCibo, datiAmbiente.getCiboMassimoPerCella());
+        acqua = Math.min(acqua + rigenAcqua, datiAmbiente.getAcquaMassimaPerCella());
     }
 }
