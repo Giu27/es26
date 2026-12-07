@@ -4,9 +4,12 @@ import java.util.HashMap;
 public class Data {
     private int ticks = 0;
     private int currentTick = 0;
+    private boolean ambienteDisponibile;
+    private boolean avviata = false;
     private boolean running = false;
     private boolean terminata = false;
     private HashMap<String, DatiSpecie> specieSalvate = new HashMap<>();
+    private DatiAmbiente datiAmbiente = new DatiAmbiente();
 
     public Data() {}
 
@@ -16,6 +19,22 @@ public class Data {
 
     public void setSpecieSalvate(HashMap<String, DatiSpecie> specieSalvate) {
         this.specieSalvate = specieSalvate;
+    }
+
+    public DatiAmbiente getDatiAmbiente() {
+        return datiAmbiente;
+    } 
+
+    public void setDatiAmbiente(DatiAmbiente datiAmbiente) {
+        this.datiAmbiente = datiAmbiente;
+    }
+
+    public boolean getAmbienteDisponibile() {
+        return ambienteDisponibile;
+    }
+
+    public void setAmbienteDisponibile(boolean disponibile) {
+        this.ambienteDisponibile = disponibile;
     }
 
     public DatiSpecie getSingolaSpecie(String specie) {
@@ -48,7 +67,10 @@ public class Data {
 
     public synchronized void setRunning(boolean r) {
         if (ticks == 0) {
-            throw new IllegalStateException("Non puoi avviare senza aver impostato i tick di simulazione");
+            throw new IllegalStateException("Non puoi avviare senza aver impostato i tick di simulazione.");
+        }
+        if (!ambienteDisponibile) {
+            throw new IllegalStateException("Non puoi avviare senza aver impostato l'ambiente.");
         }
         running = r;
     }
@@ -59,5 +81,13 @@ public class Data {
 
     public void setTerminata(boolean terminata) {
         this.terminata = terminata;
+    }
+
+    public boolean getAvviata() {
+        return avviata;
+    }
+
+    public void setAvviata(boolean avviata) {
+        this.avviata = avviata;
     }
 }

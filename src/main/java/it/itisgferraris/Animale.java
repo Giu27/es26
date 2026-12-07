@@ -8,7 +8,7 @@ public class Animale implements Tickable{
     private DatiSpecie specie;
     private HashMap<String, Object> parametri; //Dizionario che contiene vari parametri di simulazione del singolo animale
 
-    public Animale(String nome, DatiSpecie specie, HashMap<String,String> parametri) {
+    public Animale(String nome, DatiSpecie specie, HashMap<String,Object> parametri) {
         this.nome = nome;
         this.age = 1;
         this.specie = specie;
@@ -54,6 +54,6 @@ public class Animale implements Tickable{
 
     @Override
     public void tick() {
-
+        
     }
 }

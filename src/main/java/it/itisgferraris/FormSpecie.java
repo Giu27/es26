@@ -25,13 +25,21 @@ public class FormSpecie extends JDialog {
     // Parametri numerici (double / int)
     private final JTextField txtCiboRichiesto = new JTextField("10.0", 8);
     private final JTextField txtAcquaRichiesta = new JTextField("10.0", 8);
-    private final JTextField txtVelocitaBase = new JTextField("5.0", 8);
+    private final JTextField txtVelocitaBase = new JTextField("1.0", 8);
     private final JTextField txtEnergiaMassima = new JTextField("100.0", 8);
     private final JTextField txtConsumoEnergiaBase = new JTextField("1.0", 8);
     private final JTextField txtEfficienzaAssimilazione = new JTextField("0.8", 8);
+    private final JTextField txtTemperaturaMinima = new JTextField("-10.0", 8);
+    private final JTextField txtTemperaturaMassima = new JTextField("40.0", 8);
+
+    // Sensi e movimento (celle)
+    private final JSpinner spnRaggioVisivo = new JSpinner(new SpinnerNumberModel(5, 0, 1000, 1));
+    private final JSpinner spnRaggioInterazione = new JSpinner(new SpinnerNumberModel(1, 0, 1000, 1));
+    private final JTextField txtFattoreVisivoFuoriTurno = new JTextField("0.5", 8);
 
     private final JSpinner spnFigliMedi = new JSpinner(new SpinnerNumberModel(2, 0, 1000, 1));
     private final JTextField txtProbRiproduzione = new JTextField("0.5", 8);
+    private final JTextField txtProbFemmina = new JTextField("0.5", 8);
     private final JSpinner spnEtaMaturita = new JSpinner(new SpinnerNumberModel(1, 0, 10000, 1));
     private final JSpinner spnEtaMassima = new JSpinner(new SpinnerNumberModel(10, 0, 10000, 1));
 
@@ -61,6 +69,7 @@ public class FormSpecie extends JDialog {
         JTabbedPane tabPane = new JTabbedPane();
         tabPane.addTab("Generale & Habitat", creaPannelloGenerale());
         tabPane.addTab("Fisiologia & Riproduzione", creaPannelloFisiologia());
+        tabPane.addTab("Sensi & Movimento", creaPannelloSensi());
         tabPane.addTab("Prede Cacciate", creaPannelloPrede());
 
         add(tabPane, BorderLayout.CENTER);
@@ -94,15 +103,13 @@ public class FormSpecie extends JDialog {
     }
 
     private JPanel creaPannelloFisiologia() {
-        JPanel p = new JPanel(new GridLayout(10, 2, 8, 6));
+        JPanel p = new JPanel(new GridLayout(12, 2, 8, 6));
         p.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         p.add(new JLabel("Cibo richiesto:"));
         p.add(txtCiboRichiesto);
         p.add(new JLabel("Acqua richiesta:"));
         p.add(txtAcquaRichiesta);
-        p.add(new JLabel("Velocità base:"));
-        p.add(txtVelocitaBase);
         p.add(new JLabel("Energia massima:"));
         p.add(txtEnergiaMassima);
         p.add(new JLabel("Consumo energia base:"));
@@ -113,11 +120,43 @@ public class FormSpecie extends JDialog {
         p.add(spnFigliMedi);
         p.add(new JLabel("Probabilità riproduzione:"));
         p.add(txtProbRiproduzione);
+        p.add(new JLabel("Probabilità nasca una femmina: (Ignorato se asessuato)"));
+        p.add(txtProbFemmina);
         p.add(new JLabel("Età maturità:"));
         p.add(spnEtaMaturita);
         p.add(new JLabel("Età massima:"));
         p.add(spnEtaMassima);
+        p.add(new JLabel("Temperatura minima (°C):"));
+        p.add(txtTemperaturaMinima);
+        p.add(new JLabel("Temperatura massima (°C):"));
+        p.add(txtTemperaturaMassima);
 
+        return p;
+    }
+
+    private JPanel creaPannelloSensi() {
+        JPanel p = new JPanel(new BorderLayout(10, 10));
+        p.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+
+        JPanel form = new JPanel(new GridLayout(4, 2, 8, 8));
+        form.add(new JLabel("Velocità base (celle/tick):"));
+        form.add(txtVelocitaBase);
+        form.add(new JLabel("Raggio visivo (celle):"));
+        form.add(spnRaggioVisivo);
+        form.add(new JLabel("Raggio di interazione (celle):"));
+        form.add(spnRaggioInterazione);
+        form.add(new JLabel("Visibilità fuori turno (0-1):"));
+        form.add(txtFattoreVisivoFuoriTurno);
+
+        JLabel nota = new JLabel("<html><b>Raggio visivo:</b> fino a dove l'animale individua cibo, acqua, prede, "
+                + "predatori e partner.<br><br><b>Raggio di interazione:</b> distanza entro cui può mangiare, bere, "
+                + "attaccare o riprodursi (0 = stessa cella).<br><br><b>Visibilità fuori turno:</b> frazione del raggio "
+                + "visivo mantenuta nella fase opposta al proprio turno (es. specie diurna di notte). "
+                + "Con 1.0 non c'è penalità; ha effetto solo se la specie è solo diurna o solo notturna.</html>");
+        nota.setVerticalAlignment(SwingConstants.TOP);
+
+        p.add(form, BorderLayout.NORTH);
+        p.add(nota, BorderLayout.CENTER);
         return p;
     }
 
@@ -219,6 +258,20 @@ public class FormSpecie extends JDialog {
         }
 
         try {
+            double temperaturaMinima = parseDouble(txtTemperaturaMinima.getText());
+            double temperaturaMassima = parseDouble(txtTemperaturaMassima.getText());
+
+            if (Double.isNaN(temperaturaMinima) || Double.isInfinite(temperaturaMinima)
+                    || Double.isNaN(temperaturaMassima) || Double.isInfinite(temperaturaMassima)) {
+                mostraErrore("Le temperature devono essere numeri finiti.");
+                return null;
+            }
+
+            if (temperaturaMinima > temperaturaMassima) {
+                mostraErrore("La temperatura minima non può superare la massima.");
+                return null;
+            }
+
             double ciboRichiesto = parseDouble(txtCiboRichiesto.getText());
             double acquaRichiesta = parseDouble(txtAcquaRichiesta.getText());
             double velocitaBase = parseDouble(txtVelocitaBase.getText());
@@ -226,6 +279,20 @@ public class FormSpecie extends JDialog {
             double consumoEnergiaBase = parseDouble(txtConsumoEnergiaBase.getText());
             double efficienzaAssimilazione = parseDouble(txtEfficienzaAssimilazione.getText());
             double probRiproduzione = parseDouble(txtProbRiproduzione.getText());
+            double probFemmina = parseDouble(txtProbFemmina.getText());
+            double fattoreFuoriTurno = parseDouble(txtFattoreVisivoFuoriTurno.getText());
+
+            if (Double.isNaN(fattoreFuoriTurno) || fattoreFuoriTurno < 0 || fattoreFuoriTurno > 1) {
+                mostraErrore("La visibilità fuori turno deve essere compresa tra 0 e 1.");
+                return null;
+            }
+
+            int raggioVisivo = (Integer) spnRaggioVisivo.getValue();
+            int raggioInterazione = (Integer) spnRaggioInterazione.getValue();
+            if (raggioInterazione > raggioVisivo) {
+                mostraErrore("Il raggio di interazione non può superare il raggio visivo.");
+                return null;
+            }
 
             Map<String, Double> prede = new HashMap<>();
             for (int i = 0; i < modelloPrede.getRowCount(); i++) {
@@ -242,6 +309,8 @@ public class FormSpecie extends JDialog {
             specie.setTerrestre(chkTerrestre.isSelected());
             specie.setAcquaDolce(chkAcquaDolce.isSelected());
             specie.setAcquaSalata(chkAcquaSalata.isSelected());
+            specie.setTemperaturaMinima(temperaturaMinima);
+            specie.setTemperaturaMassima(temperaturaMassima);
 
             specie.setCiboRichiesto(ciboRichiesto);
             specie.setAcquaRichiesta(acquaRichiesta);
@@ -252,8 +321,13 @@ public class FormSpecie extends JDialog {
 
             specie.setFigliMedi((Integer) spnFigliMedi.getValue());
             specie.setProbabilitaRiproduzione(probRiproduzione);
+            specie.setProbabilitaFemmina(probFemmina);
             specie.setEtaMaturita(etaMaturita);
             specie.setEtaMassima(etaMassima);
+
+            specie.setRaggioVisivo(raggioVisivo);
+            specie.setRaggioInterazione(raggioInterazione);
+            specie.setFattoreVisivoFuoriTurno(fattoreFuoriTurno);
 
             specie.setTipoRiproduzione((DatiSpecie.TipiRiproduzione) cmbRiproduzione.getSelectedItem());
             specie.setDieta((DatiSpecie.Dieta) cmbDieta.getSelectedItem());
@@ -262,6 +336,10 @@ public class FormSpecie extends JDialog {
             return specie;
         } catch (NumberFormatException ex) {
             mostraErrore("Controlla i campi numerici: inserisci numeri validi (es. 12.5).");
+            return null;
+        } catch (IllegalArgumentException ex) {
+            // Valori rifiutati dai setter di DatiSpecie (es. probabilità fuori da 0-1)
+            mostraErrore(ex.getMessage());
             return null;
         }
     }

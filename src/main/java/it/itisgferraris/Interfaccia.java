@@ -15,6 +15,7 @@ public class Interfaccia {
     private JButton handleTicksButton;
     private JButton handleStartButton;
     private JButton nuovaSpecieButton;
+    private JButton nuovoAmbienteButton;
     private Timer refreshTimer;
 
     public Interfaccia(Simulazione simulazione, Data data) {
@@ -134,6 +135,30 @@ public class Interfaccia {
         root.add(Box.createVerticalStrut(10));
     }
 
+    private void ambienteSection(JPanel root) {
+        JPanel ambientePanel = creaBox("Ambiente");
+        ambientePanel.setLayout(new BorderLayout(0, 6));
+
+        nuovoAmbienteButton = new JButton("Configura ambiente...");
+        nuovoAmbienteButton.setPreferredSize(new Dimension(0, 34));
+        ambientePanel.add(nuovoAmbienteButton, BorderLayout.NORTH);
+
+        nuovoAmbienteButton.addActionListener(e -> {
+            FormAmbiente dialogo = new FormAmbiente(frame, data.getSpecieSalvate().keySet());
+            dialogo.setVisible(true);
+
+            DatiAmbiente datiAmbiente = dialogo.getRisultato();
+            if (datiAmbiente != null) {
+                data.setAmbienteDisponibile(true);
+                data.setDatiAmbiente(datiAmbiente);
+            }
+            dialogo.dispose();
+        });
+
+        root.add(ambientePanel);
+        root.add(Box.createVerticalStrut(10));
+    }
+
     private void startButton(JPanel root) {
         JPanel controlloPanel = creaBox("Esecuzione");
         controlloPanel.setLayout(new BorderLayout());
@@ -192,6 +217,7 @@ public class Interfaccia {
             statusBar(root);
             tickPrompt(root);
             specieSection(root);
+            ambienteSection(root);
             startButton(root);
             avviaAggiornamento();
             frame.pack();

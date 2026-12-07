@@ -27,6 +27,8 @@ public class DatiSpecie {
     private boolean terrestre;
     private boolean acquaDolce;
     private boolean acquaSalata;
+    private double temperaturaMinima;
+    private double temperaturaMassima;
 
     private double ciboRichiesto;
     private double acquaRichiesta;
@@ -35,10 +37,17 @@ public class DatiSpecie {
     private double consumoEnergiaBase;
     private double efficienzaAssimilazione;
 
+    // Sensi e movimento (distanze in celle)
+    private int raggioVisivo = 5;
+    private int raggioInterazione = 1;
+    private double fattoreVisivoFuoriTurno = 0.5; // frazione del raggio visivo mantenuta fuori dal proprio turno (giorno/notte)
+
     private int figliMedi;
     private double probabilitaRiproduzione;
+    private double probabilitaFemmina; //Probabilità che nasca una femmina
     private int etaMaturita;
     private int etaMassima;
+    
 
     private TipiRiproduzione tipoRiproduzione;
     private Dieta dieta;
@@ -101,6 +110,22 @@ public class DatiSpecie {
 
     public void setAcquaSalata(boolean acquaSalata) {
         this.acquaSalata = acquaSalata;
+    }
+
+    public double getTemperaturaMinima() {
+        return temperaturaMinima;
+    }
+
+    public void setTemperaturaMinima(double temperaturaMinima) {
+        this.temperaturaMinima = temperaturaMinima;
+    }
+
+    public double getTemperaturaMassima() {
+        return temperaturaMassima;
+    }
+
+    public void setTemperaturaMassima(double temperaturaMassima) {
+        this.temperaturaMassima = temperaturaMassima;
     }
 
     public double getCiboRichiesto() {
@@ -191,6 +216,17 @@ public class DatiSpecie {
         this.probabilitaRiproduzione = probabilitaRiproduzione;
     }
 
+    public double getProbabilitaFemmina() {
+        return probabilitaFemmina;
+    }
+
+    public void setProbabilitaFemmina(double probabilitaFemmina) {
+        if (probabilitaFemmina < 0 || probabilitaFemmina > 1) {
+            throw new IllegalArgumentException("La probabilità nasca una femmina deve essere tra 0 e 1.");
+        }
+        this.probabilitaFemmina = probabilitaFemmina;
+    }
+
     public int getEtaMaturita() {
         return etaMaturita;
     }
@@ -211,6 +247,53 @@ public class DatiSpecie {
             throw new IllegalArgumentException("L'età massima non può essere negativa.");
         }
         this.etaMassima = etaMassima;
+    }
+
+    public int getRaggioVisivo() {
+        return raggioVisivo;
+    }
+
+    public void setRaggioVisivo(int raggioVisivo) {
+        if (raggioVisivo < 0) {
+            throw new IllegalArgumentException("Il raggio visivo non può essere negativo.");
+        }
+        this.raggioVisivo = raggioVisivo;
+    }
+
+    public int getRaggioInterazione() {
+        return raggioInterazione;
+    }
+
+    public void setRaggioInterazione(int raggioInterazione) {
+        if (raggioInterazione < 0) {
+            throw new IllegalArgumentException("Il raggio di interazione non può essere negativo.");
+        }
+        this.raggioInterazione = raggioInterazione;
+    }
+
+    public double getFattoreVisivoFuoriTurno() {
+        return fattoreVisivoFuoriTurno;
+    }
+
+    public void setFattoreVisivoFuoriTurno(double fattoreVisivoFuoriTurno) {
+        if (fattoreVisivoFuoriTurno < 0 || fattoreVisivoFuoriTurno > 1) {
+            throw new IllegalArgumentException("La visibilità fuori turno deve essere tra 0 e 1.");
+        }
+        this.fattoreVisivoFuoriTurno = fattoreVisivoFuoriTurno;
+    }
+
+    /**
+     * Raggio visivo effettivo in base al momento della giornata.
+     * Se la specie è attiva sia di giorno sia di notte (o in nessuno dei due casi)
+     * il raggio non cambia; altrimenti, fuori dal proprio turno, viene ridotto
+     * del fattore indicato.
+     */
+    public double getRaggioVisivoEffettivo(boolean giorno) {
+        if (diurno == notturno) {
+            return raggioVisivo;
+        }
+        boolean inTurno = giorno ? diurno : notturno;
+        return inTurno ? raggioVisivo : raggioVisivo * fattoreVisivoFuoriTurno;
     }
 
     public TipiRiproduzione getTipoRiproduzione() {
