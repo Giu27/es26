@@ -1,15 +1,14 @@
 package it.itisgferraris;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 
 public class Ambiente implements Tickable {
     private DatiAmbiente datiAmbiente;
-    private HashMap<String, Object> parametri;
-    private HashMap<String, Animale> animali;
+    private Cella[][] celle;
+    private ArrayList<Animale> animali;
 
     public Ambiente() {
-        parametri = new HashMap<>();
-        animali = new HashMap<>();
+        animali = new ArrayList<>();
     }
 
     public DatiAmbiente getDatiAmbiente() {
@@ -20,27 +19,29 @@ public class Ambiente implements Tickable {
         this.datiAmbiente = datiAmbiente;
     }
 
-    public HashMap<String, Object> getParametri() {
-        return parametri;
+    public Cella[][] getCelle() {
+        return celle;
     }
 
-    public void setParametri(HashMap<String, String> parametri) {
-        this.parametri.clear();
-        this.parametri.putAll(parametri);
+    public void setCelle(Cella[][] celle) {
+        this.celle = celle;
     }
 
-    public Object getParametro(String key) {
-        return this.parametri.get(key);
-    }
-
-    public void setParametro(String key, String val) {
-        this.parametri.put(key, val);
+    public void generaMappa() {
+        celle = new Cella[datiAmbiente.getAltezza()][datiAmbiente.getLarghezza()];
+        //TODO GENERARE
     }
 
     @Override
     public void tick() {
-        for (Animale animale : animali.values()) {
-                animale.tick();
+        for (Cella[] colonna : celle)  {
+            for (Cella c : colonna) {
+                c.tick();
+            }
+        }
+        
+        for (Animale animale : animali) {
+            animale.tick();
         }
     }
 }

@@ -34,6 +34,7 @@ public class Simulazione implements Runnable {
 
             if (!data.getAvviata()) {
                 ambiente.setDatiAmbiente(data.getDatiAmbiente());
+                ambiente.generaMappa();
                 data.setAvviata(true);
             }
 
