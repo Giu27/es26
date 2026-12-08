@@ -107,6 +107,8 @@ public class Interfaccia {
             } catch (NumberFormatException ex) {
                 mostraErrore("Devi inserire un numero intero.");
             } catch (IllegalStateException ex) {
+                mostraErrore(ex.getMessage());
+            } catch (Exception ex) {
                 mostraErrore("LOG: " + ex);
             }
         });
@@ -176,6 +178,7 @@ public class Interfaccia {
                 data.setRunning(nowRunning);
                 if (nowRunning && nuovaSpecieButton != null) {
                     nuovaSpecieButton.setEnabled(false);
+                    nuovoAmbienteButton.setEnabled(false);
                 }
                 handleStartButton.setText(nowRunning ? "Pausa" : "Avvia");
                 simulazione.wake();
@@ -197,10 +200,14 @@ public class Interfaccia {
                 if (nuovaSpecieButton != null) {
                     nuovaSpecieButton.setEnabled(true);
                 }
+                if (nuovoAmbienteButton != null) {
+                    nuovoAmbienteButton.setEnabled(true);
+                }
                 if (handleStartButton != null) {
                     handleStartButton.setText("Avvia");
                 }
                 data.setTerminata(false);
+                data.setAvviata(false);
             }
         });
         refreshTimer.start();

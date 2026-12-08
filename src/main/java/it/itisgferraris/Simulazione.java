@@ -1,55 +1,67 @@
 package it.itisgferraris;
 
-import java.time.Instant;
 import java.time.Duration;
+import java.time.Instant;
 
 public class Simulazione implements Runnable {
-    private final int DURATA_SLEEP = 3000;
-    private Data data;
-    private Instant inizio, fine;
+    private final long DURATA_SLEEP_MS = 3000;
+
+    private final Object lock = new Object(); //Così non blocca l'EDT come prima
+    private final Data data;
+    private final Ambiente ambiente;
+
+    private Instant inizio;
+    private Instant fine;
     private Duration durata;
-    private Ambiente ambiente;
 
     public Simulazione(Data data) {
-        super();
         this.data = data;
-        ambiente = new Ambiente();
+        this.ambiente = new Ambiente();
     }
 
-    public synchronized void wake() {
-        notifyAll();
+    public void wake() {
+        synchronized (lock) {
+            lock.notifyAll();
+        }
     }
 
     @Override
-    public synchronized void run() {
+    public void run() {
         System.out.println("Simulazione creata");
-        for (int i = 0; i < data.getTicks(); i++) {
-            while (!data.getRunning() && !data.getTerminata()) {
-                try {
-                    wait();
-                } catch (InterruptedException e) {
-                    System.err.println(e);
+
+        try {
+            int totalTicks = data.getTicks();
+            for (int i = 0; i < totalTicks; i++) {
+                synchronized (lock) {
+                    while (!data.getRunning() && !data.getTerminata()) {
+                        lock.wait();
+                    }
                 }
-            }
 
-            if (!data.getAvviata()) {
-                ambiente.setDatiAmbiente(data.getDatiAmbiente());
-                ambiente.generaMappa();
-                data.setAvviata(true);
-            }
+                if (!data.getAvviata()) {
+                    ambiente.setDatiAmbiente(data.getDatiAmbiente());
+                    ambiente.generaMappa();
+                    data.setAvviata(true);
+                    inizio = Instant.now();
+                }
 
-            data.setCurrentTick(i + 1);
-            ambiente.tick();
-            
-            try {
-                Thread.sleep(DURATA_SLEEP);
-            } catch (InterruptedException ex) {}
+                data.setCurrentTick(i + 1);
+                ambiente.tick();
+
+                Thread.sleep(DURATA_SLEEP_MS);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("Simulazione interrotta: " + e.getMessage());
+        } finally {
+            fine = Instant.now();
+            durata = Duration.between(inizio, fine);
+
+            data.setRunning(false);
+            data.setTicks(0);
+            data.setCurrentTick(0);
+            data.setTerminata(true);
+            System.out.println("Simulazione terminata (durata: " + durata.toSeconds() + "s)");
         }
-        
-        data.setRunning(false);
-        data.setTicks(0);
-        data.setCurrentTick(0);
-        System.out.println("Simulazione terminata");
-        data.setTerminata(true);
     }
 }

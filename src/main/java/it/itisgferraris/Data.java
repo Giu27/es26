@@ -2,12 +2,12 @@ package it.itisgferraris;
 
 import java.util.HashMap;
 public class Data {
-    private int ticks = 0;
-    private int currentTick = 0;
+    private volatile int ticks = 0;
+    private volatile int currentTick = 0;
     private boolean ambienteDisponibile;
-    private boolean avviata = false;
-    private boolean running = false;
-    private boolean terminata = false;
+    private volatile boolean avviata = false;
+    private volatile boolean running = false;
+    private volatile boolean terminata = false;
     private HashMap<String, DatiSpecie> specieSalvate = new HashMap<>();
     private DatiAmbiente datiAmbiente = new DatiAmbiente();
 
@@ -49,7 +49,10 @@ public class Data {
         return ticks;
     }
 
-    public void setTicks(int ticks) {
+    public synchronized void setTicks(int ticks) {
+        if (ticks == 0 && !avviata) {
+            throw new IllegalStateException("I tick devono essere maggiori di 0.");
+        }
         this.ticks = ticks;
     }
 
@@ -79,7 +82,7 @@ public class Data {
         return terminata;
     }
 
-    public void setTerminata(boolean terminata) {
+    public synchronized void setTerminata(boolean terminata) {
         this.terminata = terminata;
     }
 
@@ -87,7 +90,7 @@ public class Data {
         return avviata;
     }
 
-    public void setAvviata(boolean avviata) {
+    public synchronized void setAvviata(boolean avviata) {
         this.avviata = avviata;
     }
 }

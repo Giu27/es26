@@ -26,6 +26,10 @@ public class Cella implements Tickable{
         this.detrito = 0;
     }
 
+    public TipoCella getTipo() {
+        return tipo;
+    }
+
     public void aggiungiAnimale(Animale a) {
         animali.add(a);
     }

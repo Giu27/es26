@@ -2,11 +2,13 @@ package it.itisgferraris;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 
 public class DatiAmbiente {
     private int larghezza = 100;
     private int altezza = 100;
     private int seed = 0;
+    private Random RNG = new Random(seed);
 
     private double percentualeTerra = 70.0;
     private double percentualeAcquaDolce = 20.0;
@@ -60,6 +62,11 @@ public class DatiAmbiente {
 
     public void setSeed(int seed) { 
         this.seed = seed; 
+        RNG = new Random(seed);
+    }
+
+    public Random getRNG() {
+        return RNG;
     }
 
     public double getPercentualeTerra() { 
