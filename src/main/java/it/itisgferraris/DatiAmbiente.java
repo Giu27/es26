@@ -14,6 +14,8 @@ public class DatiAmbiente {
     private double percentualeAcquaDolce = 20.0;
     private double percentualeAcquaSalata = 10.0;
     private boolean spazioAereo = true;
+    private double forzaBordo = 0.8;
+    private int distanzaLaghiDaMare = 3;
 
     private double temperaturaMedia = 15.0;
     private double escursioneGiornaliera = 5.0;   // +/- °C tra giorno e notte
@@ -62,6 +64,10 @@ public class DatiAmbiente {
 
     public void setSeed(int seed) { 
         this.seed = seed; 
+        resetRNG();;
+    }
+
+    public void resetRNG() {
         RNG = new Random(seed);
     }
 
@@ -98,6 +104,22 @@ public class DatiAmbiente {
 
     public void setSpazioAereo(boolean spazioAereo) { 
         this.spazioAereo = spazioAereo; 
+    }
+
+    public double getForzaBordo() {
+        return forzaBordo;
+    }
+
+    public void setForzaBordo(double forzaBordo) {
+        this.forzaBordo = forzaBordo;
+    }
+
+    public int getDistanzaLaghiMare() {
+        return distanzaLaghiDaMare;
+    }
+
+    public void setDistanzaLaghiMare(int distanzaLaghiDaMare) {
+        this.distanzaLaghiDaMare = distanzaLaghiDaMare;
     }
 
     public double getTemperaturaMedia() { 

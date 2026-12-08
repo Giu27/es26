@@ -21,6 +21,9 @@ public class FormAmbiente extends JDialog {
     private final JTextField txtPercAcquaSalata = new JTextField("10.0", 8);
     private final JCheckBox chkSpazioAereo = new JCheckBox("Spazio aereo (per specie volanti)", true);
 
+    private final JTextField txtForzaBordo = new JTextField("0.8", 8);
+    private final JTextField txtDistanzaLaghiMare = new JTextField("3", 8);
+
     // Clima e ciclo giorno/notte
     private final JTextField txtTemperaturaMedia = new JTextField("15.0", 8);
     private final JTextField txtEscursioneGiornaliera = new JTextField("5.0", 8);
@@ -103,8 +106,15 @@ public class FormAmbiente extends JDialog {
         habitatPanel.add(txtPercAcquaSalata);
         habitatPanel.add(chkSpazioAereo);
 
+        JPanel genPanel = new JPanel(new GridLayout(2, 2, 8, 8));
+        genPanel.add(new JLabel("Forza bordo:"));
+        genPanel.add(txtForzaBordo);
+        genPanel.add(new JLabel("Distanza laghi dal mare:"));
+        genPanel.add(txtDistanzaLaghiMare);
+
         p.add(form, BorderLayout.NORTH);
         p.add(habitatPanel, BorderLayout.CENTER);
+        p.add(genPanel, BorderLayout.SOUTH);
         return p;
     }
 
@@ -226,6 +236,8 @@ public class FormAmbiente extends JDialog {
             double percTerra = parseDouble(txtPercTerra.getText());
             double percAcquaDolce = parseDouble(txtPercAcquaDolce.getText());
             double percAcquaSalata = parseDouble(txtPercAcquaSalata.getText());
+            double forzaBordo = parseDouble(txtForzaBordo.getText());
+            int distanzaLaghiMare = (int)parseDouble(txtDistanzaLaghiMare.getText());
 
             double temperaturaMedia = parseDouble(txtTemperaturaMedia.getText());
             double escursioneGiornaliera = parseDouble(txtEscursioneGiornaliera.getText());
@@ -259,6 +271,14 @@ public class FormAmbiente extends JDialog {
             }
             if (Math.abs(percTerra + percAcquaDolce + percAcquaSalata - 100.0) > 0.01) {
                 mostraErrore("Terra + acqua dolce + acqua salata devono sommare a 100%.");
+                return null;
+            }
+            if (forzaBordo < 0 || forzaBordo > 10) {
+                mostraErrore("Il valore della forza del bordo deve essere compresa tra 0 e 10.");
+                return null;
+            }
+            if (distanzaLaghiMare < 1 || distanzaLaghiMare > 50) {
+                mostraErrore("Le celle di distanza tra laghi e mare deve essere compreso tra 1 e 50.");
                 return null;
             }
 
@@ -304,6 +324,8 @@ public class FormAmbiente extends JDialog {
             ambiente.setPercentualeAcquaDolce(percAcquaDolce);
             ambiente.setPercentualeAcquaSalata(percAcquaSalata);
             ambiente.setSpazioAereo(chkSpazioAereo.isSelected());
+            ambiente.setForzaBordo(forzaBordo);
+            ambiente.setDistanzaLaghiMare(distanzaLaghiMare);
 
             ambiente.setTemperaturaMedia(temperaturaMedia);
             ambiente.setEscursioneGiornaliera(escursioneGiornaliera);
