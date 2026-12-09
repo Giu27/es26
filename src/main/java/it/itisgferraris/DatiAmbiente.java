@@ -14,7 +14,7 @@ public class DatiAmbiente {
     private double percentualeAcquaDolce = 20.0;
     private double percentualeAcquaSalata = 10.0;
     private boolean spazioAereo = true;
-    private double forzaBordo = 0.8;
+    private double forzaBordo = 6;
     private int distanzaLaghiDaMare = 3;
 
     private double temperaturaMedia = 15.0;

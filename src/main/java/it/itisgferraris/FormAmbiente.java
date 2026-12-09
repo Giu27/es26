@@ -21,7 +21,7 @@ public class FormAmbiente extends JDialog {
     private final JTextField txtPercAcquaSalata = new JTextField("10.0", 8);
     private final JCheckBox chkSpazioAereo = new JCheckBox("Spazio aereo (per specie volanti)", true);
 
-    private final JTextField txtForzaBordo = new JTextField("0.8", 8);
+    private final JTextField txtForzaBordo = new JTextField("6", 8);
     private final JTextField txtDistanzaLaghiMare = new JTextField("3", 8);
 
     // Clima e ciclo giorno/notte
