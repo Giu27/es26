@@ -10,6 +10,7 @@ public class Data {
     private volatile boolean terminata = false;
     private HashMap<String, DatiSpecie> specieSalvate = new HashMap<>();
     private DatiAmbiente datiAmbiente = new DatiAmbiente();
+    private GeneratoreMappa mapGen;
 
     public Data() {}
 
@@ -23,10 +24,15 @@ public class Data {
 
     public DatiAmbiente getDatiAmbiente() {
         return datiAmbiente;
-    } 
+    }
+    
+    public GeneratoreMappa getMapGen() {
+        return mapGen;
+    }
 
     public void setDatiAmbiente(DatiAmbiente datiAmbiente) {
         this.datiAmbiente = datiAmbiente;
+        mapGen = new GeneratoreMappa(datiAmbiente);
     }
 
     public boolean getAmbienteDisponibile() {
