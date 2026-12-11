@@ -34,6 +34,10 @@ public class Cella implements Tickable{
         animali.add(a);
     }
 
+    public void rimuoviAnimale(Animale a) {
+        animali.remove(a);
+    }
+
     public List<Animale> getAnimali() {
         return Collections.unmodifiableList(animali);
     }

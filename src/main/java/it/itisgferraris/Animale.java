@@ -8,11 +8,16 @@ public class Animale implements Tickable{
     private String nome;
     private int age;
     private DatiSpecie specie;
+    private int y, x;
 
-    public Animale(String nome, DatiSpecie specie, HashMap<String,Object> parametri) {
+    private boolean vivo;
+
+    public Animale(String nome, DatiSpecie specie, HashMap<String,Object> parametri, int y, int x) {
         this.nome = nome;
         this.specie = specie;
-        initParametri();
+        this.y = y;
+        this.x = x;
+        init();
     }
 
     public String getNome() {
@@ -35,12 +40,25 @@ public class Animale implements Tickable{
         return specie;
     }
 
+    public int getY() {
+        return y;
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public boolean isVivo() {
+        return vivo;
+    }
+
     @Override
     public void tick() {
         
     }
 
-    private void initParametri() {
+    private void init() {
+        this.vivo = true;
         this.age = 0;
         if (specie.getTipoRiproduzione() == TipiRiproduzione.ASESSUATO) {
             
