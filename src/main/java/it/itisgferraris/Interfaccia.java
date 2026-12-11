@@ -25,10 +25,10 @@ public class Interfaccia {
         impostaLookAndFeel();
 
         frame = new JFrame("Controllo Simulazione");
-        frame.setMinimumSize(new Dimension(340, 420));
         frame.setSize(360, 440);
         frame.setLocationRelativeTo(null);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setResizable(false);
 
         JPanel root = new JPanel();
         root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
@@ -80,6 +80,10 @@ public class Interfaccia {
         JPanel tickPanel = creaBox("Imposta durata");
         tickPanel.setLayout(new BorderLayout(8, 8));
 
+        JLabel istruzioniDurata = new JLabel("Tempo tra due tick (s):");
+        JTextField sleepField = new JTextField("3", 8);
+        sleepField.setPreferredSize(new Dimension(125, 28));
+
         JLabel istruzioni = new JLabel("Numero di tick da eseguire:");
         JTextField ticksField = new JTextField();
         ticksField.setPreferredSize(new Dimension(100, 28));
@@ -87,12 +91,17 @@ public class Interfaccia {
         handleTicksButton = new JButton("Conferma tick");
         handleTicksButton.setPreferredSize(new Dimension(125, 28));
 
+        JPanel rigaInputSleep = new JPanel(new BorderLayout(8, 0));
+        rigaInputSleep.add(istruzioniDurata, BorderLayout.CENTER);
+        rigaInputSleep.add(sleepField, BorderLayout.EAST);
+
         JPanel rigaInput = new JPanel(new BorderLayout(8, 0));
         rigaInput.add(ticksField, BorderLayout.CENTER);
         rigaInput.add(handleTicksButton, BorderLayout.EAST);
 
         tickPanel.add(istruzioni, BorderLayout.NORTH);
-        tickPanel.add(rigaInput, BorderLayout.CENTER);
+        tickPanel.add(rigaInputSleep, BorderLayout.CENTER);
+        tickPanel.add(rigaInput, BorderLayout.SOUTH);
 
         root.add(tickPanel);
         root.add(Box.createVerticalStrut(10));
@@ -100,9 +109,16 @@ public class Interfaccia {
         handleTicksButton.addActionListener(e -> {
             try {
                 data.setTicks(Integer.parseInt(ticksField.getText().trim()));
+                data.setSleepTime(Long.parseLong(sleepField.getText().trim()) * 1000);
                 ticksField.setText("");
                 handleTicksButton.setEnabled(false);
                 Thread t = new Thread(simulazione);
+                t.setUncaughtExceptionHandler((thread, ex) -> {
+                    mostraErrore("LOG: " + ex.getMessage());
+                    data.setRunning(false);
+                    data.setTicks(0);
+                    data.setTerminata(true);
+                });
                 t.start();
             } catch (NumberFormatException ex) {
                 mostraErrore("Devi inserire un numero intero.");
@@ -192,6 +208,11 @@ public class Interfaccia {
         refreshTimer = new Timer(100, e -> {
             labelTick.setText("Tick totali: " + data.getTicks());
             labelCurrentTick.setText("Tick attuale: " + data.getCurrentTick());
+
+            Exception errore = data.getErrore();
+            if (errore != null) {
+                mostraErrore("LOG: " + errore.toString());
+            }
 
             if (data.getTerminata()) {
                 if (handleTicksButton != null) {

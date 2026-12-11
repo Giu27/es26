@@ -1,7 +1,11 @@
 package it.itisgferraris;
 
 import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.Queue;
 public class Data {
+    private Queue<Exception> errori = new LinkedList<>();
+    private long sleepTime = 0;
     private volatile int ticks = 0;
     private volatile int currentTick = 0;
     private boolean ambienteDisponibile;
@@ -13,6 +17,17 @@ public class Data {
     private GeneratoreMappa mapGen;
 
     public Data() {}
+
+    public synchronized Exception getErrore() {
+        if (!errori.isEmpty()) {
+            return errori.poll();
+        }
+        return null;
+    }
+
+    public synchronized void addErrore(Exception e) {
+        errori.add(e);
+    }
 
     public HashMap<String, DatiSpecie> getSpecieSalvate() {
         return specieSalvate;
@@ -53,6 +68,17 @@ public class Data {
 
     public int getTicks() {
         return ticks;
+    }
+
+    public synchronized void setSleepTime(long sleepTime) {
+        if (sleepTime < 0) {
+            throw new IllegalStateException("Il tempo di attesa tra i tick deve essere maggiore o uguale a 0.");
+        }
+        this.sleepTime = sleepTime;
+    }
+
+    public long getSleepTime() {
+        return sleepTime;
     }
 
     public synchronized void setTicks(int ticks) {

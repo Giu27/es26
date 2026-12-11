@@ -4,8 +4,6 @@ import java.time.Duration;
 import java.time.Instant;
 
 public class Simulazione implements Runnable {
-    private final long DURATA_SLEEP_MS = 3000;
-
     private final Object lock = new Object(); //Così non blocca l'EDT come prima
     private final Data data;
     private final Ambiente ambiente;
@@ -28,6 +26,7 @@ public class Simulazione implements Runnable {
     @Override
     public void run() {
         System.out.println("Simulazione creata");
+        long durataSleep = data.getSleepTime();
 
         try {
             int totalTicks = data.getTicks();
@@ -39,20 +38,22 @@ public class Simulazione implements Runnable {
                 }
 
                 if (!data.getAvviata()) {
+                    data.setAvviata(true);
                     ambiente.setDatiAmbiente(data.getDatiAmbiente());
                     ambiente.setMappa(data.getMapGen().generaMappa());
-                    data.setAvviata(true);
                     inizio = Instant.now();
                 }
 
                 data.setCurrentTick(i + 1);
                 ambiente.tick();
 
-                Thread.sleep(DURATA_SLEEP_MS);
+                Thread.sleep(durataSleep);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            System.err.println("Simulazione interrotta: " + e.getMessage());
+            data.addErrore(e);
+        } catch(Exception e) {
+            data.addErrore(e);
         } finally {
             fine = Instant.now();
             durata = Duration.between(inizio, fine);
