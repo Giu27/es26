@@ -38,6 +38,22 @@ public class Cella implements Tickable{
         return Collections.unmodifiableList(animali);
     }
 
+    public double getCibo() {
+        return cibo;
+    }
+
+    public void setCibo(double cibo) {
+        this.cibo = cibo;
+    }
+
+    public double getAcqua() {
+        return this.tipo == TipoCella.ACQUA_DOLCE ? datiAmbiente.getAcquaMassimaPerCella() : acqua;
+    }
+
+    public void setAcqua(double acqua) {
+        this.acqua = acqua;
+    }
+
     public double getDetrito() {
         return detrito;
     } 
