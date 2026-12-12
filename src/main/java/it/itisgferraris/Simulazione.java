@@ -41,6 +41,7 @@ public class Simulazione implements Runnable {
                     data.setAvviata(true);
                     ambiente.setDatiAmbiente(data.getDatiAmbiente());
                     ambiente.setMappa(data.getMapGen().generaMappa());
+                    ambiente.init(data.getSpecieSalvate());
                     inizio = Instant.now();
                 }
 
@@ -55,8 +56,12 @@ public class Simulazione implements Runnable {
         } catch(Exception e) {
             data.addErrore(e);
         } finally {
+            if (inizio == null) { //Evita eccezione nel caso in cui la simulazione non è partita
+                inizio = Instant.now();
+            }
             fine = Instant.now();
             durata = Duration.between(inizio, fine);
+            inizio = null;
 
             data.setRunning(false);
             data.setTicks(0);

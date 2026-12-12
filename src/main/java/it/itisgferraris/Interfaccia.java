@@ -99,8 +99,8 @@ public class Interfaccia {
         rigaInput.add(ticksField, BorderLayout.CENTER);
         rigaInput.add(handleTicksButton, BorderLayout.EAST);
 
-        tickPanel.add(istruzioni, BorderLayout.NORTH);
-        tickPanel.add(rigaInputSleep, BorderLayout.CENTER);
+        tickPanel.add(rigaInputSleep, BorderLayout.NORTH);
+        tickPanel.add(istruzioni, BorderLayout.CENTER);
         tickPanel.add(rigaInput, BorderLayout.SOUTH);
 
         root.add(tickPanel);
@@ -211,7 +211,7 @@ public class Interfaccia {
 
             Exception errore = data.getErrore();
             if (errore != null) {
-                mostraErrore("LOG: " + errore.toString());
+                mostraErrore(errore.getMessage());
             }
 
             if (data.getTerminata()) {

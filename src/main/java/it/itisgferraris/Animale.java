@@ -1,31 +1,21 @@
 package it.itisgferraris;
 
-import java.util.HashMap;
-
 import it.itisgferraris.DatiSpecie.TipiRiproduzione;
 
 public class Animale implements Tickable{
-    private String nome;
+    private final Ambiente ambiente; // Il riferimento serve affinchè l'animale possa accedere ai metodi di ambiente
+    private final DatiSpecie specie;
     private int age;
-    private DatiSpecie specie;
     private int y, x;
 
     private boolean vivo;
 
-    public Animale(String nome, DatiSpecie specie, HashMap<String,Object> parametri, int y, int x) {
-        this.nome = nome;
+    public Animale(Ambiente ambiente, DatiSpecie specie, int y, int x) {
+        this.ambiente = ambiente;
         this.specie = specie;
         this.y = y;
         this.x = x;
         init();
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
     }
 
     public int getAge() {
@@ -46,6 +36,11 @@ public class Animale implements Tickable{
 
     public int getX() {
         return x;
+    }
+
+    public void setPosizione(int x, int y) {
+        this.x = x;
+        this.y = y;
     }
 
     public boolean isVivo() {

@@ -85,9 +85,7 @@ public class GeneratoreMappa {
         for (int y = 0; y < altezza; y++) {
             for (int x = 0; x < larghezza; x++) {
                 int i = y * larghezza + x;
-                TipoCella tipo = salata[i] ? TipoCella.ACQUA_SALATA
-                        : dolce[i] ? TipoCella.ACQUA_DOLCE : TipoCella.TERRA; // Tutto ciò che non è nè salata nè dolce
-                                                                              // allora è terra
+                TipoCella tipo = salata[i] ? TipoCella.ACQUA_SALATA : dolce[i] ? TipoCella.ACQUA_DOLCE : TipoCella.TERRA; // Tutto ciò che non è nè salata nè dolce allora è terra
                 celle[y][x] = new Cella(tipo, datiAmbiente);
             }
         }
@@ -96,8 +94,8 @@ public class GeneratoreMappa {
         return celle;
     }
 
-    // Distanza (in celle, anche in diagonale) dalla cella d'acqua salata più
-    // vicina. Utilizza una BFS multisorgente
+    // Distanza (in celle, anche in diagonale) dalla cella d'acqua salata più vicina. 
+    // Utilizza una BFS multisorgente
     private int[] distanzaDalMare(boolean[] salata, int larghezza, int altezza) {
         int[] dist = new int[salata.length];
         Arrays.fill(dist, Integer.MAX_VALUE); // Max value per le celle non visitate
@@ -118,8 +116,7 @@ public class GeneratoreMappa {
                         continue; // Salta la cella corrente, interessa il quadrato attorno cioè gli 8 vicini
                     int nx = cx + dx;
                     int ny = cy + dy;
-                    if (nx >= 0 && nx < larghezza && ny >= 0 && ny < altezza) { // Controlla le coordinate del vicino
-                                                                                // sia entro la griglia
+                    if (nx >= 0 && nx < larghezza && ny >= 0 && ny < altezza) { // Controlla le coordinate del vicino sia entro la griglia
                         int ni = ny * larghezza + nx; // Converte nell'indice unidimensionale
                         if (dist[ni] == Integer.MAX_VALUE) { // Se la cella non è mai stata visitata, questa è la distanza più breve, cioè la distanza della scacchiera (Le mosse che impieghrebbe il re a raggiungere quel punto della scacchiera)
                             dist[ni] = dist[cur] + 1;

@@ -3,6 +3,10 @@ package it.itisgferraris;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+import it.itisgferraris.Cella.TipoCella;
 
 public class Ambiente implements Tickable {
     private DatiAmbiente datiAmbiente;
@@ -25,7 +29,6 @@ public class Ambiente implements Tickable {
     public void setDatiAmbiente(DatiAmbiente datiAmbiente) {
         this.datiAmbiente = datiAmbiente;
         this.datiAmbiente.resetRNG();
-        init();
     }
 
     public Cella[][] getMappa() {
@@ -43,6 +46,32 @@ public class Ambiente implements Tickable {
     private void aggiungiAnimale(Animale a) {
         animali.add(a);
         mappa[a.getY()][a.getX()].aggiungiAnimale(a);
+    }
+
+    public void aggiungiNato(Animale a) {
+        nati.add(a);
+    }
+
+    public void spostaAnimale(Animale a, int x, int y) { // Metodo centralizzato per evitare problemi di sincronizzazione
+        mappa[a.getY()][a.getX()].rimuoviAnimale(a);
+        a.setPosizione(x, y);
+        mappa[y][x].aggiungiAnimale(a);
+    }
+
+    public boolean puoAbitare(DatiSpecie specie, TipoCella tipo) {
+        if (specie.isVolante() && datiAmbiente.isSpazioAereo()) {
+            return true;
+        }
+        switch (tipo) {
+            case TERRA:
+                return specie.isTerrestre();
+            case ACQUA_DOLCE:
+                return specie.isAcquaDolce();
+            case ACQUA_SALATA:
+                return specie.isAcquaSalata();
+            default:
+                return false;
+        }
     }
 
     public boolean getGiorno() {
@@ -109,7 +138,33 @@ public class Ambiente implements Tickable {
         tickCorrente++;
     }
 
-    private void init() {
+    private int[] posizioneCasuale(DatiSpecie specie) {
+        Random rng = datiAmbiente.getRNG();
+        int altezza = mappa.length;
+        int larghezza = mappa[0].length;
+
+        // Tentativi casuali
+        for (int t = 0; t < 200; t++) {
+            int x = rng.nextInt(larghezza);
+            int y = rng.nextInt(altezza);
+            if (puoAbitare(specie, mappa[y][x].getTipo())) {
+                return new int[]{y, x};
+            }
+        }
+
+        // Fallback
+        List<int[]> compatibili = new ArrayList<>();
+        for (int y = 0; y < altezza; y++) {
+            for (int x = 0; x < larghezza; x++) {
+                if (puoAbitare(specie, mappa[y][x].getTipo())) {
+                    compatibili.add(new int[]{y, x});
+                }
+            }
+        }
+        return compatibili.isEmpty() ? null : compatibili.get(rng.nextInt(compatibili.size()));
+    }
+
+    public void init(Map<String, DatiSpecie> specie) {
         tickCorrente = 0;
         giorno = true;
         temperatura = 0;
@@ -117,5 +172,19 @@ public class Ambiente implements Tickable {
         nati.clear();
 
         aggiornaClima();
+        
+        for (Map.Entry<String, Integer> voce : datiAmbiente.getPopolazioniIniziali().entrySet()) {
+            DatiSpecie s = specie.get(voce.getKey());
+            if (s == null) {
+                throw new IllegalStateException("Specie sconosciuta nelle popolazioni iniziali: " + voce.getKey());
+            }
+            for (int i = 0; i < voce.getValue(); i++) {
+                int[] pos = posizioneCasuale(s);
+                if (pos == null) {
+                    throw new IllegalStateException("Nessuna cella compatibile con la specie " + s.getNome());
+                }
+                aggiungiAnimale(new Animale(this, s, pos[0], pos[1]));
+            }
+        }
     }
 }
