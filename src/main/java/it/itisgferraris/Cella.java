@@ -11,6 +11,8 @@ public class Cella implements Tickable{
         ACQUA_SALATA
     }
 
+    private static final double DECADIMENTO_DETRITI = 0.2; // Anche questo andrebbe spostato nella scheda.
+
     private final TipoCella tipo;
     private final DatiAmbiente datiAmbiente;
     private double cibo;
@@ -58,12 +60,24 @@ public class Cella implements Tickable{
         this.acqua = acqua;
     }
 
+    public void consumaAcqua(double quantita) {
+        // I laghi sono inesauribili, quindi in quel caso non decrementa
+        if (tipo != TipoCella.ACQUA_DOLCE) {
+            acqua -= quantita;
+        }
+    }
+    
+
     public double getDetrito() {
         return detrito;
     } 
 
     public void setDetrito(double detrito) {
         this.detrito = detrito;
+    }
+
+    public void lasciaDetrito(double detrito) {
+        this.detrito += detrito;
     }
 
     @Override 
@@ -73,5 +87,6 @@ public class Cella implements Tickable{
         
         cibo = Math.min(cibo + rigenCibo, datiAmbiente.getCiboMassimoPerCella());
         acqua = Math.min(acqua + rigenAcqua, datiAmbiente.getAcquaMassimaPerCella());
+        detrito = Math.max(0, detrito -= DECADIMENTO_DETRITI);
     }
 }
