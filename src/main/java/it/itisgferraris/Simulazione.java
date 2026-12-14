@@ -23,6 +23,10 @@ public class Simulazione implements Runnable {
         }
     }
 
+    public Ambiente getAmbiente() {
+        return ambiente;
+    }
+
     @Override
     public void run() {
         System.out.println("Simulazione creata");

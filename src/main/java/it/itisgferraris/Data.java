@@ -12,7 +12,7 @@ public class Data {
     private volatile boolean avviata = false;
     private volatile boolean running = false;
     private volatile boolean terminata = false;
-    private HashMap<String, DatiSpecie> specieSalvate = new HashMap<>();
+    private HashMap<String, DatiSpecie> specieSalvate = SpecieDiProva.crea();
     private DatiAmbiente datiAmbiente = new DatiAmbiente();
     private GeneratoreMappa mapGen;
 

@@ -16,6 +16,7 @@ public class Interfaccia {
     private JButton handleStartButton;
     private JButton nuovaSpecieButton;
     private JButton nuovoAmbienteButton;
+    private JButton nuovoStatisticheButton;
     private Timer refreshTimer;
 
     public Interfaccia(Simulazione simulazione, Data data) {
@@ -109,7 +110,7 @@ public class Interfaccia {
         handleTicksButton.addActionListener(e -> {
             try {
                 data.setTicks(Integer.parseInt(ticksField.getText().trim()));
-                data.setSleepTime(Long.parseLong(sleepField.getText().trim()) * 1000);
+                data.setSleepTime((int) (parseDouble(sleepField.getText().trim()) * 1000));
                 ticksField.setText("");
                 handleTicksButton.setEnabled(false);
                 Thread t = new Thread(simulazione);
@@ -174,6 +175,27 @@ public class Interfaccia {
         });
 
         root.add(ambientePanel);
+        root.add(Box.createVerticalStrut(10));
+    }
+
+    private void statisticheSection(JPanel root) {
+        JPanel statistichePanel = creaBox("Statistiche");
+        statistichePanel.setLayout(new BorderLayout(0, 6));
+
+        nuovoStatisticheButton = new JButton("visualizza statistiche...");
+        nuovoStatisticheButton.setPreferredSize(new Dimension(0, 34));
+        statistichePanel.add(nuovoStatisticheButton, BorderLayout.NORTH);
+
+        nuovoStatisticheButton.addActionListener(e -> {
+            try {
+                Statistiche stats = new Statistiche(frame, data, simulazione);
+                stats.setVisible(true);
+            } catch (Exception ex) {
+                mostraErrore(ex.getMessage());
+            }
+        });
+
+        root.add(statistichePanel);
         root.add(Box.createVerticalStrut(10));
     }
 
@@ -246,11 +268,16 @@ public class Interfaccia {
             tickPrompt(root);
             specieSection(root);
             ambienteSection(root);
+            statisticheSection(root);
             startButton(root);
             avviaAggiornamento();
             frame.pack();
             frame.setMinimumSize(frame.getSize());
             frame.setVisible(true);
         });
+    }
+
+    private double parseDouble(String testo) {
+        return Double.parseDouble(testo.trim().replace(',', '.'));
     }
 }
