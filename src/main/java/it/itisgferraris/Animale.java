@@ -234,8 +234,7 @@ public class Animale implements Tickable{
                     continue;
                 }
                 for (Animale a : mappa[cy][cx].getAnimali()) {
-                    if (a != this && a.isVivo() && a.getSpecie() == specie
-                            && a.getSesso() == cercato && a.isMaturo()) {
+                    if (a != this && a.isVivo() && a.getSpecie() == specie && a.getSesso() == cercato && a.isMaturo()) {
                         distMigliore = d;
                         migliore = a;
                         break;
