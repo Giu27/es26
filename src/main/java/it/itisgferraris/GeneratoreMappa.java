@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Giuseppe Caruso
 package it.itisgferraris;
 
 import java.io.BufferedWriter;
