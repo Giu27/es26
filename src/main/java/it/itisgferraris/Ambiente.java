@@ -13,7 +13,7 @@ public class Ambiente implements Tickable {
     private DatiAmbiente datiAmbiente;
     private Cella[][] mappa;
     private ArrayList<Animale> animali;
-    private final ArrayList<Animale> nati = new ArrayList<>(); //Aggiunti a fine tick per non sfalsare la simulazione
+    private final ArrayList<Animale> nati = new ArrayList<>(); // Aggiunti a fine tick per non sfalsare la simulazione
 
     private long tickCorrente;
     private boolean giorno;

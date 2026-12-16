@@ -45,7 +45,7 @@ public class DatiSpecie {
 
     private int figliMedi;
     private double probabilitaRiproduzione;
-    private double probabilitaFemmina; //Probabilità che nasca una femmina
+    private double probabilitaFemmina; // Probabilità che nasca una femmina
     private int etaMaturita;
     private int etaMassima;
     

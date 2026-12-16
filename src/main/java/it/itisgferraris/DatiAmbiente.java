@@ -35,7 +35,7 @@ public class DatiAmbiente {
     // Popolazioni iniziali (nome specie -> numero individui)
     private Map<String, Integer> popolazioniIniziali = new HashMap<>();
 
-    //Valori derivati
+    // Valori derivati
     public double getTemperaturaMinimaAmbiente() {
         return temperaturaMedia - escursioneGiornaliera - escursioneStagionale;
     }

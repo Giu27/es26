@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 public class Simulazione implements Runnable {
-    private final Object lock = new Object(); //Così non blocca l'EDT come prima
+    private final Object lock = new Object(); // Così non blocca l'EDT come prima
     private final Data data;
     private final Ambiente ambiente;
 
@@ -61,7 +61,7 @@ public class Simulazione implements Runnable {
         } catch(Exception e) {
             data.addErrore(e);
         } finally {
-            if (inizio == null) { //Evita eccezione nel caso in cui la simulazione non è partita
+            if (inizio == null) { // Evita eccezione nel caso in cui la simulazione non è partita
                 inizio = Instant.now();
             }
             fine = Instant.now();
