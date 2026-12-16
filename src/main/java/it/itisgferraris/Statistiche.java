@@ -186,8 +186,8 @@ public class Statistiche extends JFrame {
             return;
         }
 
-        int currentTick = data.getCurrentTick();
-        int totalTicks = data.getTicks();
+        long currentTick = data.getCurrentTick();
+        long totalTicks = data.getTicks();
         boolean running = data.getRunning();
         boolean avviata = data.getAvviata();
         boolean terminata = data.getTerminata();

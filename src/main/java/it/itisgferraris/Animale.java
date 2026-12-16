@@ -16,7 +16,7 @@ public class Animale implements Tickable{
 
     // Per ora metto delle costanti, eventualmente si potrebbero spostare nella scheda delle specie
     // Soglie sotto cui l'animale ha bisogno di risorse
-    private static final double SOGLIA_FAME = 0.5;
+    private static final double SOGLIA_FAME = 0.8;
     private static final double SOGLIA_SETE = 0.5;
 
     // Consumi legati alla riproduzione
@@ -198,8 +198,52 @@ public class Animale implements Tickable{
         }
 
         if (!agito) {
+            agito = cercaPartner();
+        }
+        if (!agito) {
             muoviCasualmente();
         }
+    }
+
+    private boolean cercaPartner() {
+        if (sesso == Sesso.ASESSUATO || !isMaturo()
+                || energia < specie.getEnergiaMassima() * SOGLIA_RIPRODUZIONE) {
+            return false;
+        }
+        Animale partner = trovaPartnerPiuVicino();
+        if (partner == null) {
+            return false;
+        }
+        if (distanza(partner.getX(), partner.getY()) > specie.getRaggioInterazione()) {
+            muoviVerso(partner.getX(), partner.getY());
+        }
+        return true;
+    }
+
+    private Animale trovaPartnerPiuVicino() {
+        Cella[][] mappa = ambiente.getMappa();
+        int raggio = (int) Math.floor(specie.getRaggioVisivoEffettivo(ambiente.getGiorno()));
+        Sesso cercato = sesso == Sesso.MASCHIO ? Sesso.FEMMINA : Sesso.MASCHIO;
+        Animale migliore = null;
+        int distMigliore = Integer.MAX_VALUE;
+
+        for (int cy = Math.max(0, y - raggio); cy <= Math.min(mappa.length - 1, y + raggio); cy++) {
+            for (int cx = Math.max(0, x - raggio); cx <= Math.min(mappa[0].length - 1, x + raggio); cx++) {
+                int d = distanza(cx, cy);
+                if (d >= distMigliore) {
+                    continue;
+                }
+                for (Animale a : mappa[cy][cx].getAnimali()) {
+                    if (a != this && a.isVivo() && a.getSpecie() == specie
+                            && a.getSesso() == cercato && a.isMaturo()) {
+                        distMigliore = d;
+                        migliore = a;
+                        break;
+                    }
+                }
+            }
+        }
+        return migliore;
     }
 
     private boolean cercaCibo() {

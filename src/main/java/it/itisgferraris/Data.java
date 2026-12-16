@@ -6,8 +6,8 @@ import java.util.Queue;
 public class Data {
     private Queue<Exception> errori = new LinkedList<>();
     private long sleepTime = 0;
-    private volatile int ticks = 0;
-    private volatile int currentTick = 0;
+    private volatile long ticks = 0;
+    private volatile long currentTick = 0;
     private boolean ambienteDisponibile;
     private volatile boolean avviata = false;
     private volatile boolean running = false;
@@ -66,7 +66,7 @@ public class Data {
         specieSalvate.put(specie.getNome(), specie);
     }
 
-    public int getTicks() {
+    public long getTicks() {
         return ticks;
     }
 
@@ -81,18 +81,18 @@ public class Data {
         return sleepTime;
     }
 
-    public synchronized void setTicks(int ticks) {
+    public synchronized void setTicks(long ticks) {
         if (ticks == 0 && !avviata) {
             throw new IllegalStateException("I tick devono essere maggiori di 0.");
         }
         this.ticks = ticks;
     }
 
-    public int getCurrentTick() {
+    public long getCurrentTick() {
         return currentTick;
     }
 
-    public void setCurrentTick(int tick) {
+    public void setCurrentTick(long tick) {
         this.currentTick = tick;
     }
 

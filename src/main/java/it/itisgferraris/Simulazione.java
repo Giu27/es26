@@ -33,8 +33,8 @@ public class Simulazione implements Runnable {
         long durataSleep = data.getSleepTime();
 
         try {
-            int totalTicks = data.getTicks();
-            for (int i = 0; i < totalTicks; i++) {
+            long totalTicks = data.getTicks();
+            for (long i = 0; i < totalTicks; i++) {
                 synchronized (lock) {
                     while (!data.getRunning() && !data.getTerminata()) {
                         lock.wait();

@@ -26,8 +26,8 @@ public class SpecieDiProva {
         s.setTemperaturaMassima(35);
 
         s.setDieta(Dieta.ERBIVORO);
-        s.setCiboRichiesto(2);            // max cibo assunto per tick
-        s.setAcquaRichiesta(0.1);
+        s.setCiboRichiesto(5);            // max cibo assunto per tick
+        s.setAcquaRichiesta(0.5);
         s.setVelocitaBase(1.0);
         s.setEnergiaMassima(100);
         s.setConsumoEnergiaBase(1.0);
@@ -39,7 +39,7 @@ public class SpecieDiProva {
 
         s.setTipoRiproduzione(TipiRiproduzione.VIVIPARO);
         s.setFigliMedi(2);
-        s.setProbabilitaRiproduzione(0.02);
+        s.setProbabilitaRiproduzione(0.6);
         s.setProbabilitaFemmina(0.5);
         s.setEtaMaturita(72);             // 3 giorni
         s.setEtaMassima(1500);
@@ -58,7 +58,7 @@ public class SpecieDiProva {
 
         s.setDieta(Dieta.CARNIVORO);
         s.setCiboRichiesto(0);            // non usato: mangia solo prede
-        s.setAcquaRichiesta(0.2);
+        s.setAcquaRichiesta(0.5);
         s.setVelocitaBase(1.5);
         s.setEnergiaMassima(200);
         s.setConsumoEnergiaBase(1.0);
