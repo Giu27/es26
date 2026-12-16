@@ -10,7 +10,6 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -211,7 +210,7 @@ public class Statistiche extends JFrame {
             barraTick.setValue(0);
         }
 
-        Ambiente ambiente = recuperaAmbiente();
+        Ambiente ambiente = simulazione.getAmbiente();
         if (ambiente == null) {
             lblFaseGiorno.setText("N/D");
             lblTemperatura.setText("N/D");
@@ -344,21 +343,5 @@ public class Statistiche extends JFrame {
         lblAcquaTotale.setText(String.format("%.1f (%.2f / cella, laghi esclusi)", acquaTot, acquaTot / celleTotali));
         lblDetritoTotale.setText(String.format("%.1f (%.2f / cella)", detritoTot, detritoTot / celleTotali));
         lblCellePopolate.setText(celleConAnimali + " / " + celleTotali);
-    }
-
-    private Ambiente recuperaAmbiente() {
-        if (simulazione == null) {
-            return null;
-        }
-        for (Method m : simulazione.getClass().getMethods()) {
-            if (m.getParameterCount() == 0 && Ambiente.class.isAssignableFrom(m.getReturnType())) {
-                try {
-                    return (Ambiente) m.invoke(simulazione);
-                } catch (ReflectiveOperationException ignored) {
-                    return null;
-                }
-            }
-        }
-        return null;
     }
 }
