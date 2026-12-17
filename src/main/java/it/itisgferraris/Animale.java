@@ -30,7 +30,7 @@ public class Animale implements Tickable{
     // Quanti giorni può un animale restare senza bere se ha bevuto al massimo
     private static final double GIORNI_RISERVA_ACQUA = 2;
 
-    // Quanta energia dell'animale morto diventa dibo dei detrivori
+    // Quanta energia dell'animale morto diventa dibo dei detritivori
     private static final double FRAZIONE_DETRITO = 0.5;
 
     private final Ambiente ambiente; // Il riferimento serve affinchè l'animale possa accedere ai metodi di ambiente
